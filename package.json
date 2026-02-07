@@ -1,0 +1,29 @@
+{
+  "name": "fullstack-learn",
+  "version": "1.0.0",
+  "description": "Learn Express + Drizzle + Supabase + JWT — all in one project",
+  "main": "src/app.js",
+  "scripts": {
+    "start": "bun src/app.js",
+    "dev": "bun --watch src/app.js",
+    "migrate": "bun src/db/migrate.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^4.4.1",
+    "cors": "^2.8.5",
+    "cookie-parser": "^1.4.6",
+    "dotenv": "^16.4.5",
+    "drizzle-orm": "^0.28.6",
+    "express": "^4.18.2",
+    "express-validator": "^7.3.1",
+    "helmet": "^7.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "morgan": "^1.10.0",
+    "pg": "^8.11.3",
+    "rate-limiter-flexible": "^5.1.4",
+    "uuid": "^9.0.0"
+  },
+  "devDependencies": {
+    "drizzle-kit": "^0.19.11"
+  }
+}

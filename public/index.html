@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fullstack Learning Lab</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Syne:wght@400;600;700;800&display=swap');
+
+  :root {
+    --bg:         #0a0e1a;
+    --surface:    #111827;
+    --surface2:   #1a2234;
+    --border:     #2a3a5c;
+    --text:       #e2e8f0;
+    --text-dim:   #64748b;
+    --accent:     #38bdf8;
+    --accent2:    #a78bfa;
+    --green:      #4ade80;
+    --red:        #f87171;
+    --yellow:     #facc15;
+    --orange:     #fb923c;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Syne', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── LAYOUT ── */
+  .layout {
+    display: grid;
+    grid-template-columns: 240px 1fr 320px;
+    grid-template-rows: 56px 1fr;
+    height: 100vh;
+    gap: 0;
+  }
+
+  /* ── TOP BAR ── */
+  .topbar {
+    grid-column: 1 / -1;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    gap: 16px;
+  }
+  .topbar-left { display: flex; align-items: center; gap: 12px; }
+  .logo { font-weight: 800; font-size: 18px; letter-spacing: -0.5px; }
+  .logo span { color: var(--accent); }
+  .badge {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    color: var(--text-dim);
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .topbar-right { display: flex; align-items: center; gap: 12px; }
+  .user-info { font-size: 13px; color: var(--text-dim); }
+  .user-info strong { color: var(--text); }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 16px 12px;
+    overflow-y: auto;
+  }
+  .nav-section-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--text-dim);
+    padding: 12px 8px 6px;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    color: var(--text-dim);
+    transition: all 0.15s;
+    border: 1px solid transparent;
+  }
+  .nav-item:hover { background: var(--surface2); color: var(--text); }
+  .nav-item.active {
+    background: rgba(56, 189, 248, 0.08);
+    border-color: rgba(56, 189, 248, 0.2);
+    color: var(--accent);
+  }
+  .nav-icon { width: 18px; text-align: center; font-size: 16px; }
+  .nav-item .tag {
+    margin-left: auto;
+    font-size: 9px;
+    background: var(--surface2);
+    padding: 2px 6px;
+    border-radius: 10px;
+    color: var(--text-dim);
+  }
+  .nav-item.tag-admin .tag { background: rgba(167,139,250,0.15); color: var(--accent2); }
+  .nav-item.tag-new .tag { background: rgba(74,222,128,0.15); color: var(--green); }
+
+  /* ── MAIN CONTENT ── */
+  .main {
+    overflow-y: auto;
+    padding: 28px;
+    background: var(--bg);
+  }
+  .page { display: none; }
+  .page.active { display: block; }
+
+  .page-header { margin-bottom: 24px; }
+  .page-header h1 { font-size: 24px; font-weight: 700; letter-spacing: -0.5px; }
+  .page-header p { color: var(--text-dim); font-size: 14px; margin-top: 4px; }
+
+  /* Cards */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .card h3 { font-size: 15px; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+  .card p { font-size: 13px; color: var(--text-dim); line-height: 1.6; }
+
+  /* Form */
+  .form-group { margin-bottom: 14px; }
+  .form-group label { display: block; font-size: 12px; color: var(--text-dim); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.8px; }
+  .form-group input, .form-group textarea {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    color: var(--text);
+    font-size: 14px;
+    font-family: 'IBM Plex Mono', monospace;
+    transition: border-color 0.2s;
+  }
+  .form-group input:focus, .form-group textarea:focus { outline: none; border-color: var(--accent); }
+  .form-group textarea { min-height: 80px; resize: vertical; }
+
+  /* Buttons */
+  .btn {
+    padding: 9px 18px;
+    border-radius: 8px;
+    border: none;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'Syne', sans-serif;
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-primary   { background: var(--accent); color: #0a0e1a; }
+  .btn-primary:hover { background: #7dd3fc; }
+  .btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+  .btn-secondary:hover { border-color: var(--accent); }
+  .btn-danger    { background: rgba(248,113,113,0.15); color: var(--red); border: 1px solid rgba(248,113,113,0.3); }
+  .btn-danger:hover { background: rgba(248,113,113,0.25); }
+  .btn-sm        { padding: 5px 10px; font-size: 11px; border-radius: 5px; }
+  .btn-full      { width: 100%; justify-content: center; padding: 12px; }
+  .btn:disabled  { opacity: 0.4; cursor: not-allowed; }
+
+  /* Tags / Badges */
+  .role-badge { padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 600; font-family: 'IBM Plex Mono', monospace; }
+  .role-admin { background: rgba(167,139,250,0.15); color: var(--accent2); }
+  .role-user  { background: rgba(56,189,248,0.12); color: var(--accent); }
+
+  .status-badge { padding: 2px 8px; border-radius: 12px; font-size: 11px; font-family: 'IBM Plex Mono', monospace; }
+  .status-pub   { background: rgba(74,222,128,0.12); color: var(--green); }
+  .status-draft { background: rgba(250,204,21,0.12); color: var(--yellow); }
+
+  /* Table */
+  .table-wrap { overflow-x: auto; border-radius: 8px; border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; padding: 10px 14px; background: var(--surface2); color: var(--text-dim); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; border-bottom: 1px solid var(--border); }
+  td { padding: 11px 14px; border-bottom: 1px solid var(--border); color: var(--text); }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 24px; right: 24px;
+    background: var(--surface); border: 1px solid var(--border);
+    padding: 12px 18px; border-radius: 10px;
+    font-size: 13px; max-width: 320px;
+    transform: translateY(120%); transition: transform 0.3s cubic-bezier(.4,0,.2,1);
+    z-index: 999; display: flex; align-items: center; gap: 8px;
+  }
+  .toast.show { transform: translateY(0); }
+  .toast.success { border-color: rgba(74,222,128,0.4); }
+  .toast.error   { border-color: rgba(248,113,113,0.4); }
+
+  /* ── RIGHT PANEL: LIVE TERMINAL ── */
+  .panel {
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+  }
+  .panel-header {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .panel-header .dots { display: flex; gap: 6px; }
+  .panel-header .dots span { width: 10px; height: 10px; border-radius: 50%; }
+  .panel-header .dots .r { background: var(--red); }
+  .panel-header .dots .y { background: var(--yellow); }
+  .panel-header .dots .g { background: var(--green); }
+
+  .terminal {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11.5px;
+    line-height: 1.7;
+    background: #080b14;
+  }
+  .t-line { margin-bottom: 2px; }
+  .t-dim  { color: var(--text-dim); }
+  .t-acc  { color: var(--accent); }
+  .t-grn  { color: var(--green); }
+  .t-red  { color: var(--red); }
+  .t-ylw  { color: var(--yellow); }
+  .t-acc2 { color: var(--accent2); }
+  .t-ora  { color: var(--orange); }
+
+  .concept-box {
+    background: rgba(56,189,248,0.06);
+    border: 1px solid rgba(56,189,248,0.18);
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin: 10px 0;
+    font-size: 12px;
+    line-height: 1.6;
+  }
+  .concept-box strong { color: var(--accent); }
+
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+  .divider { height: 1px; background: var(--border); margin: 18px 0; }
+
+  .actions-cell { display: flex; gap: 6px; }
+
+  /* Auth pages center */
+  .auth-center { display: flex; justify-content: center; align-items: center; min-height: calc(100vh - 56px); }
+  .auth-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 36px;
+    width: 100%;
+    max-width: 380px;
+  }
+  .auth-box h2 { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+  .auth-box .subtitle { color: var(--text-dim); font-size: 13px; margin-bottom: 24px; }
+  .auth-box .switch-link { text-align: center; margin-top: 20px; font-size: 13px; color: var(--text-dim); }
+  .auth-box .switch-link a { color: var(--accent); cursor: pointer; }
+  .auth-box .switch-link a:hover { text-decoration: underline; }
+
+  .error-msg { color: var(--red); font-size: 12px; margin-top: 8px; display: none; }
+  .error-msg.show { display: block; }
+
+  /* Concept cards on dashboard */
+  .concept-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 14px; }
+  .concept-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+  .concept-card:hover { border-color: var(--accent); }
+  .concept-card .cc-icon { font-size: 20px; margin-bottom: 6px; }
+  .concept-card .cc-title { font-size: 13px; font-weight: 600; margin-bottom: 3px; }
+  .concept-card .cc-desc { font-size: 11px; color: var(--text-dim); line-height: 1.4; }
+
+  .select-input {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    color: var(--text);
+    font-size: 14px;
+    font-family: 'IBM Plex Mono', monospace;
+    width: 100%;
+  }
+
+  .checkbox-row { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+  .checkbox-row input[type=checkbox] { accent-color: var(--accent); width: 16px; height: 16px; }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!--  TOAST                                                -->
+<!-- ══════════════════════════════════════════════════════ -->
+<div class="toast" id="toast">
+  <span id="toast-icon">✓</span>
+  <span id="toast-msg"></span>
+</div>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!--  AUTH SCREENS (shown before login)                    -->
+<!-- ══════════════════════════════════════════════════════ -->
+<div id="auth-screen">
+  <!-- LOGIN -->
+  <div class="auth-center" id="login-screen">
+    <div class="auth-box">
+      <div style="font-size:28px;margin-bottom:10px;">🔐</div>
+      <h2>Welcome back</h2>
+      <p class="subtitle">Sign in to your Fullstack Learning Lab</p>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="login-email" placeholder="you@example.com">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="login-password" placeholder="••••••••">
+      </div>
+      <p class="error-msg" id="login-error"></p>
+      <button class="btn btn-primary btn-full" onclick="doLogin()">Sign In</button>
+      <p class="switch-link">Don't have an account? <a onclick="showRegister()">Register</a></p>
+    </div>
+  </div>
+
+  <!-- REGISTER -->
+  <div class="auth-center" id="register-screen" style="display:none;">
+    <div class="auth-box">
+      <div style="font-size:28px;margin-bottom:10px;">🚀</div>
+      <h2>Create account</h2>
+      <p class="subtitle">Join the learning lab</p>
+      <div class="form-group">
+        <label>Name</label>
+        <input type="text" id="reg-name" placeholder="Your name">
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="reg-email" placeholder="you@example.com">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="reg-password" placeholder="Min 6 characters">
+      </div>
+      <p class="error-msg" id="reg-error"></p>
+      <button class="btn btn-primary btn-full" onclick="doRegister()">Create Account</button>
+      <p class="switch-link">Already have an account? <a onclick="showLogin()">Sign in</a></p>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!--  MAIN APP (shown after login)                         -->
+<!-- ══════════════════════════════════════════════════════ -->
+<div class="layout" id="app-layout" style="display:none;">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="logo">Full<span>Stack</span></div>
+      <div class="badge">Learning Lab v1.0</div>
+    </div>
+    <div class="topbar-right">
+      <div class="user-info" id="topbar-user">Welcome, <strong>—</strong></div>
+      <button class="btn btn-secondary btn-sm" onclick="doLogout()">Logout</button>
+    </div>
+  </div>
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="nav-section-label">Dashboard</div>
+    <div class="nav-item active" onclick="navigate('dashboard')">
+      <span class="nav-icon">🏠</span> Dashboard
+    </div>
+
+    <div class="nav-section-label">Content</div>
+    <div class="nav-item" onclick="navigate('posts')">
+      <span class="nav-icon">📝</span> Posts
+      <span class="tag">CRUD</span>
+    </div>
+    <div class="nav-item tag-new" onclick="navigate('new-post')">
+      <span class="nav-icon">✏️</span> New Post
+      <span class="tag">NEW</span>
+    </div>
+
+    <div class="nav-section-label">Admin</div>
+    <div class="nav-item tag-admin" id="nav-users" onclick="navigate('users')" style="display:none;">
+      <span class="nav-icon">👥</span> Users
+      <span class="tag">ADMIN</span>
+    </div>
+
+    <div class="nav-section-label">Learning</div>
+    <div class="nav-item" onclick="navigate('concepts')">
+      <span class="nav-icon">📚</span> Concepts
+    </div>
+    <div class="nav-item" onclick="navigate('health')">
+      <span class="nav-icon">💚</span> Health
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="main">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <h1>👋 Dashboard</h1>
+        <p>Your learning command center</p>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <h3>🔐 Your Session</h3>
+          <p id="session-info">Loading...</p>
+        </div>
+        <div class="card">
+          <h3>📊 Stats</h3>
+          <p id="stats-info">Loading...</p>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px;">
+        <h3>🎯 What You're Learning</h3>
+        <div class="concept-grid">
+          <div class="concept-card" onclick="navigate('concepts')">
+            <div class="cc-icon">🛡️</div>
+            <div class="cc-title">Helmet</div>
+            <div class="cc-desc">Security headers</div>
+          </div>
+          <div class="concept-card" onclick="navigate('concepts')">
+            <div class="cc-icon">🌐</div>
+            <div class="cc-title">CORS</div>
+            <div class="cc-desc">Cross-origin control</div>
+          </div>
+          <div class="concept-card" onclick="navigate('concepts')">
+            <div class="cc-icon">🔑</div>
+            <div class="cc-title">JWT Auth</div>
+            <div class="cc-desc">Token authentication</div>
+          </div>
+          <div class="concept-card" onclick="navigate('concepts')">
+            <div class="cc-icon">🏗️</div>
+            <div class="cc-title">Drizzle ORM</div>
+            <div class="cc-desc">Type-safe queries</div>
+          </div>
+          <div class="concept-card" onclick="navigate('concepts')">
+            <div class="cc-icon">🛡️</div>
+            <div class="cc-title">RBAC</div>
+            <div class="cc-desc">Role-based access</div>
+          </div>
+          <div class="concept-card" onclick="navigate('concepts')">
+            <div class="cc-icon">⚡</div>
+            <div class="cc-title">Rate Limiting</div>
+            <div class="cc-desc">Brute-force guard</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- POSTS LIST -->
+    <div class="page" id="page-posts">
+      <div class="page-header">
+        <h1>📝 Posts</h1>
+        <p>View and manage blog posts</p>
+      </div>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+          <h3 style="margin:0;">All Posts</h3>
+          <button class="btn btn-primary btn-sm" onclick="navigate('new-post')">+ New Post</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Title</th><th>Author</th><th>Status</th><th>Date</th><th></th></tr></thead>
+            <tbody id="posts-table">
+              <tr><td colspan="5" style="color:var(--text-dim);text-align:center;padding:24px;">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="margin-top:12px;" id="posts-pagination"></div>
+      </div>
+    </div>
+
+    <!-- NEW POST -->
+    <div class="page" id="page-new-post">
+      <div class="page-header">
+        <h1>✏️ New Post</h1>
+        <p>Create a new blog post</p>
+      </div>
+      <div class="card">
+        <div class="form-group">
+          <label>Title</label>
+          <input type="text" id="post-title" placeholder="What's this about?">
+        </div>
+        <div class="form-group">
+          <label>Content</label>
+          <textarea id="post-content" placeholder="Write your post here..."></textarea>
+        </div>
+        <div class="checkbox-row">
+          <input type="checkbox" id="post-published">
+          <label style="font-size:13px;color:var(--text);margin:0;">Publish immediately</label>
+        </div>
+        <div style="margin-top:18px;">
+          <button class="btn btn-primary" onclick="createPost()">Create Post</button>
+          <button class="btn btn-secondary" onclick="navigate('posts')" style="margin-left:8px;">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- USERS (admin) -->
+    <div class="page" id="page-users">
+      <div class="page-header">
+        <h1>👥 User Management</h1>
+        <p>Admin panel — manage all users and roles</p>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Role</th><th>Actions</th></tr></thead>
+            <tbody id="users-table">
+              <tr><td colspan="5" style="color:var(--text-dim);text-align:center;padding:24px;">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONCEPTS -->
+    <div class="page" id="page-concepts">
+      <div class="page-header">
+        <h1>📚 Concepts & How They Work</h1>
+        <p>Visual breakdown of every technology in this app</p>
+      </div>
+
+      <div class="card">
+        <h3>🛠️ The Middleware Pipeline</h3>
+        <p style="margin-bottom:12px;">Every HTTP request flows through this exact order:</p>
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;line-height:2;color:var(--text-dim);">
+          <div><span style="color:var(--accent);">→</span> <strong style="color:var(--text);">helmet()</strong> — adds security headers</div>
+          <div><span style="color:var(--accent);">→</span> <strong style="color:var(--text);">morgan()</strong> — logs the request</div>
+          <div><span style="color:var(--accent);">→</span> <strong style="color:var(--text);">cors()</strong> — checks origin</div>
+          <div><span style="color:var(--accent);">→</span> <strong style="color:var(--text);">express.json()</strong> — parses body</div>
+          <div><span style="color:var(--accent);">→</span> <strong style="color:var(--text);">cookieParser()</strong> — reads cookies</div>
+          <div><span style="color:var(--accent);">→</span> <strong style="color:var(--text);">rateLimiter()</strong> — checks rate limit</div>
+          <div><span style="color:var(--accent);">→</span> <strong style="color:var(--text);">authMiddleware()</strong> — verifies JWT (if protected)</div>
+          <div><span style="color:var(--accent);">→</span> <strong style="color:var(--text);">roleMiddleware()</strong> — checks role (if restricted)</div>
+          <div><span style="color:var(--accent);">→</span> <strong style="color:var(--text);">route handler</strong> — your actual logic</div>
+          <div><span style="color:var(--red);">→</span> <strong style="color:var(--text);">errorHandler()</strong> — catches any errors</div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <h3>🔑 JWT Token Structure</h3>
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;line-height:1.8;">
+            <div style="color:var(--accent);">eyJhbGci...</div>
+            <div style="color:var(--text-dim);font-size:10px;">↑ Header: { alg, typ }</div>
+            <div style="color:var(--accent2);">eyJ1c2VyI...</div>
+            <div style="color:var(--text-dim);font-size:10px;">↑ Payload: { userId, role, exp }</div>
+            <div style="color:var(--green);">abc123xyz...</div>
+            <div style="color:var(--text-dim);font-size:10px;">↑ Signature: proves it's real</div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>🔄 Token Rotation Flow</h3>
+          <div style="font-size:12px;color:var(--text-dim);line-height:1.9;">
+            <div><span style="color:var(--green);">1.</span> Login → get accessToken + refreshToken</div>
+            <div><span style="color:var(--green);">2.</span> Access token expires (15 min)</div>
+            <div><span style="color:var(--green);">3.</span> Send refreshToken to /auth/refresh</div>
+            <div><span style="color:var(--green);">4.</span> Old refresh token <strong style="color:var(--red);">deleted</strong></div>
+            <div><span style="color:var(--green);">5.</span> New access + refresh tokens issued</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <h3>🏗️ Drizzle ORM Query Patterns</h3>
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;line-height:2;color:var(--text-dim);">
+            <div><span style="color:var(--accent);">SELECT</span> → db.select().from(posts)</div>
+            <div><span style="color:var(--green);">INSERT</span> → db.insert(posts).values({...})</div>
+            <div><span style="color:var(--yellow);">UPDATE</span> → db.update(posts).set({...}).where()</div>
+            <div><span style="color:var(--red);">DELETE</span> → db.delete(posts).where()</div>
+            <div><span style="color:var(--accent2);">JOIN</span>  → .leftJoin(users, eq(...))</div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>🧩 RBAC — Who Can Do What?</h3>
+          <div style="font-size:12px;color:var(--text-dim);line-height:2;">
+            <div><span class="role-badge role-user">user</span> → Read posts, create/edit own posts</div>
+            <div><span class="role-badge role-admin">admin</span> → All of above + manage users + edit/delete any post</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>🔒 bcrypt Password Hashing</h3>
+        <div style="font-size:13px;color:var(--text-dim);line-height:1.8;">
+          <strong style="color:var(--text);">Plain:</strong> <span style="font-family:'IBM Plex Mono',monospace;">mypassword123</span><br>
+          <strong style="color:var(--text);">Hash:</strong> <span style="font-family:'IBM Plex Mono',monospace;color:var(--accent);">$2a$10$K4...random...hash</span><br>
+          <br>
+          Each hash includes a random <strong style="color:var(--text);">salt</strong> — so the same password produces a different hash every time. This defeats rainbow table attacks. The <code style="color:var(--yellow);">10</code> is "salt rounds" — more rounds = slower but more secure.
+        </div>
+      </div>
+    </div>
+
+    <!-- HEALTH -->
+    <div class="page" id="page-health">
+      <div class="page-header">
+        <h1>💚 Server Health</h1>
+        <p>Live diagnostics</p>
+      </div>
+      <div class="card">
+        <div id="health-data">
+          <p style="color:var(--text-dim);">Checking...</p>
+        </div>
+        <button class="btn btn-secondary btn-sm" style="margin-top:12px;" onclick="fetchHealth()">🔄 Refresh</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL: LIVE TERMINAL -->
+  <div class="panel">
+    <div class="panel-header">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <div class="dots"><span class="r"></span><span class="y"></span><span class="g"></span></div>
+        <span>Live Terminal</span>
+      </div>
+      <button class="btn btn-secondary btn-sm" onclick="clearTerminal()">Clear</button>
+    </div>
+    <div class="terminal" id="terminal">
+      <div class="t-line"><span class="t-grn">✓</span> <span class="t-dim">Server connected</span></div>
+      <div class="t-line"><span class="t-acc">→</span> <span class="t-dim">Waiting for activity...</span></div>
+    </div>
+  </div>
+
+</div><!-- end layout -->
+
+<script>
+// ══════════════════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════════════════
+let STATE = {
+  accessToken:  null,
+  refreshToken: null,
+  user:         null,
+  currentPage:  'dashboard',
+};
+
+// ══════════════════════════════════════════════════════════
+//  TERMINAL LOGGER — shows what's happening in real-time
+// ══════════════════════════════════════════════════════════
+function log(parts) {
+  // parts = array of { text, cls } objects
+  const terminal = document.getElementById('terminal');
+  const line = document.createElement('div');
+  line.className = 't-line';
+  line.innerHTML = parts.map(p => `<span class="${p.cls||''}">${p.text}</span>`).join(' ');
+  terminal.appendChild(line);
+  terminal.scrollTop = terminal.scrollHeight;
+}
+
+function logSection(label) {
+  log([{ text: `── ${label} ──`, cls: 't-ylw' }]);
+}
+
+function clearTerminal() {
+  document.getElementById('terminal').innerHTML = '';
+  log([{ text: 'Terminal cleared.', cls: 't-dim' }]);
+}
+
+// ══════════════════════════════════════════════════════════
+//  TOAST NOTIFICATIONS
+// ══════════════════════════════════════════════════════════
+function toast(msg, type = 'success') {
+  const el = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  document.getElementById('toast-icon').textContent = type === 'success' ? '✓' : '✕';
+  el.className = `toast ${type} show`;
+  setTimeout(() => el.classList.remove('show'), 3000);
+}
+
+// ══════════════════════════════════════════════════════════
+//  API HELPER — wraps fetch with token + terminal logging
+// ══════════════════════════════════════════════════════════
+async function api(method, path, body = null) {
+  logSection('API Call');
+  log([{ text: method, cls: method === 'GET' ? 't-acc' : method === 'POST' ? 't-grn' : method === 'PUT' || method === 'PATCH' ? 't-ylw' : 't-red' }, { text: path, cls: 't-dim' }]);
+
+  const headers = { 'Content-Type': 'application/json' };
+
+  // Attach JWT access token if we have one
+  if (STATE.accessToken) {
+    headers['Authorization'] = `Bearer ${STATE.accessToken}`;
+    log([{ text: '→', cls: 't-acc' }, { text: 'Authorization:', cls: 't-dim' }, { text: 'Bearer ' + STATE.accessToken.slice(0,20) + '...', cls: 't-acc2' }]);
+  }
+
+  const opts = { method, headers };
+  if (body) {
+    opts.body = JSON.stringify(body);
+    log([{ text: '→', cls: 't-acc' }, { text: 'Body:', cls: 't-dim' }, { text: JSON.stringify(body), cls: 't-ora' }]);
+  }
+
+  try {
+    const res = await fetch(`/api${path}`, opts);
+    const data = await res.json();
+
+    // Log response status
+    const statusCls = res.ok ? 't-grn' : 't-red';
+    log([{ text: '←', cls: statusCls }, { text: `${res.status}`, cls: statusCls }, { text: data.message || '', cls: 't-dim' }]);
+
+    if (!res.ok && data.error) {
+      log([{ text: '  error:', cls: 't-red' }, { text: typeof data.error === 'string' ? data.error : JSON.stringify(data.error), cls: 't-red' }]);
+    }
+
+    return { ok: res.ok, status: res.status, data };
+
+  } catch (err) {
+    log([{ text: '← NETWORK ERROR', cls: 't-red' }, { text: err.message, cls: 't-dim' }]);
+    return { ok: false, status: 0, data: { error: err.message } };
+  }
+}
+
+// ══════════════════════════════════════════════════════════
+//  AUTH FLOWS
+// ══════════════════════════════════════════════════════════
+function showLogin()    { document.getElementById('login-screen').style.display='flex'; document.getElementById('register-screen').style.display='none'; }
+function showRegister() { document.getElementById('register-screen').style.display='flex'; document.getElementById('login-screen').style.display='none'; }
+
+async function doRegister() {
+  const name     = document.getElementById('reg-name').value.trim();
+  const email    = document.getElementById('reg-email').value.trim();
+  const password = document.getElementById('reg-password').value;
+  const errEl    = document.getElementById('reg-error');
+  errEl.classList.remove('show');
+
+  if (!name || !email || !password) { errEl.textContent = 'All fields required'; errEl.classList.add('show'); return; }
+
+  logSection('Registration');
+  log([{ text: '→ Sending:', cls: 't-acc' }, { text: `email=${email}`, cls: 't-dim' }]);
+  log([{ text: '→ bcrypt will hash the password before DB insert', cls: 't-ylw' }]);
+
+  const { ok, data } = await api('POST', '/auth/register', { name, email, password });
+
+  if (ok) {
+    log([{ text: '→ Password stored as hash:', cls: 't-grn' }, { text: '$2a$10$...', cls: 't-acc2' }]);
+    log([{ text: '→ Refresh token saved to DB', cls: 't-grn' }]);
+    handleLogin(data.data);
+  } else {
+    const msg = typeof data.error === 'object' ? JSON.stringify(data.error) : data.error;
+    errEl.textContent = msg;
+    errEl.classList.add('show');
+  }
+}
+
+async function doLogin() {
+  const email    = document.getElementById('login-email').value.trim();
+  const password = document.getElementById('login-password').value;
+  const errEl    = document.getElementById('login-error');
+  errEl.classList.remove('show');
+
+  if (!email || !password) { errEl.textContent = 'Email and password required'; errEl.classList.add('show'); return; }
+
+  logSection('Login');
+  log([{ text: '→ Rate limiter: checking attempts...', cls: 't-ylw' }]);
+
+  const { ok, data } = await api('POST', '/auth/login', { email, password });
+
+  if (ok) {
+    log([{ text: '→ bcrypt.compare() verified password hash ✓', cls: 't-grn' }]);
+    log([{ text: '→ JWT access token signed (expires 15m)', cls: 't-grn' }]);
+    log([{ text: '→ Refresh token stored in DB', cls: 't-grn' }]);
+    handleLogin(data.data);
+  } else {
+    errEl.textContent = data.error || 'Login failed';
+    errEl.classList.add('show');
+  }
+}
+
+function handleLogin(loginData) {
+  STATE.accessToken  = loginData.accessToken;
+  STATE.refreshToken = loginData.refreshToken;
+  STATE.user         = loginData.user;
+
+  // Store refresh token (in real app: httpOnly cookie from server)
+  // LESSON: localStorage is NOT secure for tokens in production.
+  // Use httpOnly cookies set by the server instead.
+  sessionStorage.setItem('refreshToken', loginData.refreshToken);
+
+  document.getElementById('auth-screen').style.display  = 'none';
+  document.getElementById('app-layout').style.display   = 'grid';
+  document.getElementById('topbar-user').innerHTML      = `Welcome, <strong>${STATE.user.name}</strong> <span class="role-badge ${STATE.user.role === 'admin' ? 'role-admin' : 'role-user'}">${STATE.user.role}</span>`;
+
+  // Show admin nav if admin
+  if (STATE.user.role === 'admin') {
+    document.getElementById('nav-users').style.display = 'flex';
+  }
+
+  toast(`Welcome, ${STATE.user.name}!`);
+  logSection('Session Active');
+  log([{ text: '→ Access token:', cls: 't-acc' }, { text: STATE.accessToken.slice(0,30)+'...', cls: 't-acc2' }]);
+  log([{ text: '→ User:', cls: 't-acc' }, { text: JSON.stringify(STATE.user), cls: 't-ora' }]);
+
+  navigate('dashboard');
+}
+
+async function doLogout() {
+  logSection('Logout');
+  await api('POST', '/auth/logout', { refreshToken: STATE.refreshToken });
+  log([{ text: '→ Refresh token revoked in DB', cls: 't-grn' }]);
+
+  STATE = { accessToken: null, refreshToken: null, user: null, currentPage: 'dashboard' };
+  sessionStorage.clear();
+
+  document.getElementById('app-layout').style.display  = 'none';
+  document.getElementById('auth-screen').style.display = 'block';
+  showLogin();
+  toast('Logged out');
+}
+
+// ══════════════════════════════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════════════════════════════
+function navigate(page) {
+  STATE.currentPage = page;
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+
+  // Activate nav item
+  const navMap = { dashboard:'Dashboard', posts:'Posts', 'new-post':'New Post', users:'Users', concepts:'Concepts', health:'Health' };
+  document.querySelectorAll('.nav-item').forEach(n => {
+    if (n.textContent.trim().startsWith(navMap[page])) n.classList.add('active');
+  });
+
+  // Show page
+  const pageEl = document.getElementById(`page-${page}`);
+  if (pageEl) pageEl.classList.add('active');
+
+  // Load data
+  if (page === 'dashboard') loadDashboard();
+  if (page === 'posts')     loadPosts();
+  if (page === 'users')     loadUsers();
+  if (page === 'health')    fetchHealth();
+}
+
+// ══════════════════════════════════════════════════════════
+//  DASHBOARD
+// ══════════════════════════════════════════════════════════
+async function loadDashboard() {
+  // Session info
+  document.getElementById('session-info').innerHTML =
+    `<strong>User:</strong> ${STATE.user?.name}<br>
+     <strong>Role:</strong> <span class="role-badge ${STATE.user?.role === 'admin' ? 'role-admin' : 'role-user'}">${STATE.user?.role}</span><br>
+     <strong>Token:</strong> <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--accent2);">${STATE.accessToken?.slice(0,40)}...</span>`;
+
+  // Stats
+  const postsRes = await api('GET', '/posts?limit=50');
+  const count = postsRes.ok ? postsRes.data.data.posts.length : 0;
+  document.getElementById('stats-info').innerHTML =
+    `<strong>Posts:</strong> ${count} published<br><strong>Session:</strong> Active`;
+}
+
+// ══════════════════════════════════════════════════════════
+//  POSTS
+// ══════════════════════════════════════════════════════════
+async function loadPosts(offset = 0) {
+  const { ok, data } = await api('GET', `/posts?limit=10&offset=${offset}`);
+  if (!ok) return;
+
+  const posts = data.data.posts;
+  const pagination = data.data.pagination;
+  const tbody = document.getElementById('posts-table');
+
+  if (posts.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="5" style="color:var(--text-dim);text-align:center;padding:24px;">No posts yet. Create one!</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = posts.map(p => `
+    <tr>
+      <td><strong>${p.title}</strong></td>
+      <td>${p.author}</td>
+      <td><span class="status-badge ${p.published ? 'status-pub' : 'status-draft'}">${p.published ? 'Published' : 'Draft'}</span></td>
+      <td style="color:var(--text-dim);font-size:12px;">${new Date(p.createdAt).toLocaleDateString()}</td>
+      <td class="actions-cell">
+        ${(STATE.user?.id === p.authorId || STATE.user?.role === 'admin') ? `
+          <button class="btn btn-danger btn-sm" onclick="deletePost(${p.id})">🗑️</button>
+        ` : ''}
+      </td>
+    </tr>
+  `).join('');
+
+  // Pagination
+  const pEl = document.getElementById('posts-pagination');
+  pEl.innerHTML = '';
+  if (offset > 0) pEl.innerHTML += `<button class="btn btn-secondary btn-sm" onclick="loadPosts(${offset - 10})">← Prev</button> `;
+  if (pagination.hasMore) pEl.innerHTML += `<button class="btn btn-secondary btn-sm" onclick="loadPosts(${offset + 10})">Next →</button>`;
+}
+
+async function createPost() {
+  const title     = document.getElementById('post-title').value.trim();
+  const content   = document.getElementById('post-content').value.trim();
+  const published = document.getElementById('post-published').checked;
+
+  if (!title || !content) { toast('Title and content are required', 'error'); return; }
+
+  logSection('Create Post');
+  log([{ text: '→ authMiddleware:', cls: 't-ylw' }, { text: 'verifying JWT...', cls: 't-dim' }]);
+  log([{ text: '→ validation:', cls: 't-ylw' }, { text: 'checking title & content...', cls: 't-dim' }]);
+
+  const { ok } = await api('POST', '/posts', { title, content, published });
+
+  if (ok) {
+    log([{ text: '→ Drizzle INSERT executed ✓', cls: 't-grn' }]);
+    toast('Post created!');
+    document.getElementById('post-title').value   = '';
+    document.getElementById('post-content').value = '';
+    document.getElementById('post-published').checked = false;
+    navigate('posts');
+  } else {
+    toast('Failed to create post', 'error');
+  }
+}
+
+async function deletePost(id) {
+  if (!confirm('Delete this post?')) return;
+  logSection('Delete Post');
+  log([{ text: '→ ownership check:', cls: 't-ylw' }, { text: 'verifying you own this post...', cls: 't-dim' }]);
+
+  const { ok } = await api('DELETE', `/posts/${id}`);
+  if (ok) {
+    log([{ text: '→ CASCADE: related data also deleted', cls: 't-grn' }]);
+    toast('Post deleted');
+    loadPosts();
+  } else {
+    toast('Failed to delete', 'error');
+  }
+}
+
+// ══════════════════════════════════════════════════════════
+//  USERS (Admin)
+// ══════════════════════════════════════════════════════════
+async function loadUsers() {
+  logSection('Admin: Load Users');
+  log([{ text: '→ authMiddleware:', cls: 't-ylw' }, { text: 'JWT verified ✓', cls: 't-grn' }]);
+  log([{ text: '→ roleMiddleware("admin"):', cls: 't-ylw' }, { text: 'role check...', cls: 't-dim' }]);
+
+  const { ok, data } = await api('GET', '/users');
+  if (!ok) { toast('Access denied — admin only', 'error'); return; }
+
+  log([{ text: '→ Role = admin ✓ — access granted', cls: 't-grn' }]);
+
+  const users = data.data;
+  document.getElementById('users-table').innerHTML = users.map(u => `
+    <tr>
+      <td>${u.id}</td>
+      <td>${u.name}</td>
+      <td>${u.email}</td>
+      <td>
+        <select class="select-input" style="width:auto;padding:5px 8px;font-size:12px;" onchange="changeRole(${u.id}, this.value)" ${u.id === STATE.user?.id ? 'disabled' : ''}>
+          <option value="user"  ${u.role === 'user'  ? 'selected' : ''}>user</option>
+          <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>admin</option>
+        </select>
+      </td>
+      <td class="actions-cell">
+        ${u.id !== STATE.user?.id ? `<button class="btn btn-danger btn-sm" onclick="deleteUser(${u.id})">🗑️</button>` : '<span style="color:var(--text-dim);font-size:11px;">(you)</span>'}
+      </td>
+    </tr>
+  `).join('');
+}
+
+async function changeRole(userId, newRole) {
+  logSection('Change Role');
+  log([{ text: '→ RBAC:', cls: 't-ylw' }, { text: `changing user ${userId} → ${newRole}`, cls: 't-dim' }]);
+
+  const { ok } = await api('PATCH', `/users/${userId}/role`, { role: newRole });
+  if (ok) { toast(`Role updated to "${newRole}"`); } else { toast('Failed', 'error'); loadUsers(); }
+}
+
+async function deleteUser(userId) {
+  if (!confirm('Delete this user? This also deletes their posts.')) return;
+  logSection('Delete User');
+  log([{ text: '→ CASCADE: user + posts + tokens will be deleted', cls: 't-red' }]);
+
+  const { ok } = await api('DELETE', `/users/${userId}`);
+  if (ok) { toast('User deleted'); loadUsers(); } else { toast('Failed', 'error'); }
+}
+
+// ══════════════════════════════════════════════════════════
+//  HEALTH
+// ══════════════════════════════════════════════════════════
+async function fetchHealth() {
+  const { ok, data } = await api('GET', '/health');
+  if (!ok) { document.getElementById('health-data').innerHTML = '<p style="color:var(--red);">Server unhealthy</p>'; return; }
+
+  const h = data.data;
+  document.getElementById('health-data').innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+      <div><strong>Status:</strong> <span style="color:var(--green);">● ${h.status}</span></div>
+      <div><strong>Uptime:</strong> ${h.uptime}</div>
+      <div><strong>Database:</strong> <span style="color:var(--green);">● ${h.database}</span></div>
+      <div><strong>Bun:</strong> ${h.runtime?.bun || '—'}</div>
+      <div><strong>Node compat:</strong> ${h.runtime?.node}</div>
+      <div><strong>Env:</strong> ${h.runtime?.env}</div>
+      <div><strong>PID:</strong> ${h.runtime?.pid}</div>
+      <div><strong>Time:</strong> ${h.timestamp}</div>
+    </div>
+  `;
+}
+
+// ══════════════════════════════════════════════════════════
+//  TOKEN REFRESH (auto-refresh when access token expires)
+// ══════════════════════════════════════════════════════════
+// LESSON: In a real app you'd intercept 401 responses,
+// call /auth/refresh, and retry the original request.
+// This is a simplified version of that pattern.
+async function tryRefresh() {
+  const stored = sessionStorage.getItem('refreshToken');
+  if (!stored) return false;
+
+  logSection('Token Refresh');
+  log([{ text: '→ Access token expired, refreshing...', cls: 't-ylw' }]);
+
+  const res = await fetch('/api/auth/refresh', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ refreshToken: stored }),
+  });
+
+  if (res.ok) {
+    const data = await res.json();
+    STATE.accessToken  = data.data.accessToken;
+    STATE.refreshToken = data.data.refreshToken;
+    sessionStorage.setItem('refreshToken', data.data.refreshToken);
+    log([{ text: '→ New access token issued ✓', cls: 't-grn' }]);
+    log([{ text: '→ Old refresh token rotated out ✓', cls: 't-grn' }]);
+    return true;
+  }
+
+  log([{ text: '→ Refresh failed — session expired', cls: 't-red' }]);
+  return false;
+}
+
+// ══════════════════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════════════════
+window.addEventListener('DOMContentLoaded', async () => {
+  log([{ text: '🔍 Checking for existing session...', cls: 't-dim' }]);
+
+  const storedRefresh = sessionStorage.getItem('refreshToken');
+  if (storedRefresh) {
+    STATE.refreshToken = storedRefresh;
+    const refreshed = await tryRefresh();
+    if (refreshed) {
+      // Get user info
+      const { ok, data } = await api('GET', '/auth/me');
+      if (ok) {
+        STATE.user = data.data;
+        handleLogin({ user: data.data, accessToken: STATE.accessToken, refreshToken: STATE.refreshToken });
+        return;
+      }
+    }
+  }
+
+  log([{ text: '→ No active session. Please log in.', cls: 't-dim' }]);
+});
+</script>
+</body>
+</html>
